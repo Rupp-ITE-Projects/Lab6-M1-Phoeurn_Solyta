@@ -8,42 +8,57 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = GreenPrimaryDark,
-    onPrimary = OnPrimaryDark,
-    primaryContainer = GreenPrimaryContainerDark,
-    onPrimaryContainer = OnPrimaryContainerDark,
-    secondary = OrangeSecondaryDark,
-    onSecondary = OnSecondaryDark,
-    secondaryContainer = SecondaryContainerDark,
-    onSecondaryContainer = OnSecondaryContainerDark,
-    surface = SurfaceDark,
-    onSurface = OnSurfaceDark,
-    surfaceVariant = SurfaceVariantDark,
-    onSurfaceVariant = OnSurfaceVariantDark
+    primary = MintAccent,
+    onPrimary = NavyInk,
+    primaryContainer = NavyElevated,
+    onPrimaryContainer = MintAccent,
+    secondary = MintAccent,
+    onSecondary = NavyInk,
+    secondaryContainer = SurfaceMutedDark,
+    onSecondaryContainer = TextPrimaryDark,
+    background = CanvasDark,
+    onBackground = TextPrimaryDark,
+    surface = CardDark,
+    onSurface = TextPrimaryDark,
+    surfaceVariant = SurfaceMutedDark,
+    onSurfaceVariant = TextSecondaryDark,
+    surfaceContainerLow = CardDark,
+    outline = TextSecondaryDark,
+    outlineVariant = CardBorderDark,
+    error = ErrorRedDark,
+    onError = NavyInk
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = DarkGreenPrimaryLight,
-    onPrimary = OnPrimaryLight,
-    primaryContainer = GreenPrimaryContainerLight,
-    onPrimaryContainer = OnPrimaryContainerLight,
-    secondary = OrangeSecondaryLight,
-    onSecondary = OnSecondaryLight,
-    secondaryContainer = SecondaryContainerLight,
-    onSecondaryContainer = OnSecondaryContainerLight,
-    surface = SurfaceLight,
-    onSurface = OnSurfaceLight,
-    surfaceVariant = SurfaceVariantLight,
-    onSurfaceVariant = OnSurfaceVariantLight
+    primary = NavyInk,
+    onPrimary = Color.White,
+    primaryContainer = MintSoft,
+    onPrimaryContainer = MintDeep,
+    secondary = MintDeep,
+    onSecondary = Color.White,
+    secondaryContainer = SurfaceMutedLight,
+    onSecondaryContainer = TextPrimaryLight,
+    background = CanvasLight,
+    onBackground = TextPrimaryLight,
+    surface = CardWhite,
+    onSurface = TextPrimaryLight,
+    surfaceVariant = SurfaceMutedLight,
+    onSurfaceVariant = TextSecondaryLight,
+    surfaceContainerLow = CardWhite,
+    outline = TextSecondaryLight,
+    outlineVariant = CardBorderLight,
+    error = ErrorRed,
+    onError = Color.White
 )
 
 @Composable
 fun HooliganTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {

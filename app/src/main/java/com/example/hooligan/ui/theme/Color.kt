@@ -2,32 +2,47 @@ package com.example.hooligan.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val DarkGreenPrimaryLight = Color(0xFF144D32)
-val OnPrimaryLight = Color(0xFFFFFFFF)
-val GreenPrimaryContainerLight = Color(0xFFA5F4C7)
-val OnPrimaryContainerLight = Color(0xFF002111)
+// Core Navy Blue & Mint Palette
+val NavyInk = Color(0xFF163566)
+val NavyCard = Color(0xFF142E57)
+val NavyElevated = Color(0xFF21437A)
+val NavyMutedText = Color(0xFFB8CBE6)
 
-val OrangeSecondaryLight = Color(0xFF8B5000)
-val OnSecondaryLight = Color(0xFFFFFFFF)
-val SecondaryContainerLight = Color(0xFFFFDCC1)
-val OnSecondaryContainerLight = Color(0xFF2E1500)
+val MintAccent = Color(0xFF22D3A6)
+val MintDeep = Color(0xFF0E9F77)
+val MintSoft = Color(0xFFE0F8F1)
 
-val SurfaceLight = Color(0xFFFCFDF7)
-val OnSurfaceLight = Color(0xFF1A1C19)
-val SurfaceVariantLight = Color(0xFFDCE5DC)
-val OnSurfaceVariantLight = Color(0xFF404943)
+val CanvasLight = Color(0xFFF3F6FA)
+val CardWhite = Color(0xFFFFFFFF)
+val CardBorderLight = Color(0xFFE2E8F2)
+val SurfaceMutedLight = Color(0xFFE9EFF7)
+val TextPrimaryLight = Color(0xFF0F2547)
+val TextSecondaryLight = Color(0xFF5D6E87)
 
-val GreenPrimaryDark = Color(0xFF8AD7AC)
-val OnPrimaryDark = Color(0xFF003821)
-val GreenPrimaryContainerDark = Color(0xFF005232)
-val OnPrimaryContainerDark = Color(0xFFA5F4C7)
+// Pastel Category & Status Tints
+val FoodBadgeBg = Color(0xFFDDF7EF)
+val FoodBadgeFg = Color(0xFF0F9D75)
 
-val OrangeSecondaryDark = Color(0xFFFFB77C)
-val OnSecondaryDark = Color(0xFF4A2800)
-val SecondaryContainerDark = Color(0xFF6A3B00)
-val OnSecondaryContainerDark = Color(0xFFFFDCC1)
+val ShoppingBadgeBg = Color(0xFFFCE8EE)
+val ShoppingBadgeFg = Color(0xFFD6336C)
 
-val SurfaceDark = Color(0xFF111412)
-val OnSurfaceDark = Color(0xFFE2E3DE)
-val SurfaceVariantDark = Color(0xFF404943)
-val OnSurfaceVariantDark = Color(0xFFC0C9C1)
+val DrinksBadgeBg = Color(0xFFFEF3DC)
+val DrinksBadgeFg = Color(0xFFC27803)
+
+val TransportBadgeBg = Color(0xFFE5EEFF)
+val TransportBadgeFg = Color(0xFF2B59C3)
+
+val DefaultBadgeBg = Color(0xFFE9EFF7)
+val DefaultBadgeFg = Color(0xFF364B6B)
+
+val ErrorSoftBg = Color(0xFFFDECEC)
+val ErrorRed = Color(0xFFE03131)
+
+// Dark Theme Colors (Deep Navy)
+val CanvasDark = Color(0xFF0A162B)
+val CardDark = Color(0xFF112342)
+val CardBorderDark = Color(0xFF203861)
+val SurfaceMutedDark = Color(0xFF193057)
+val TextPrimaryDark = Color(0xFFF1F5FB)
+val TextSecondaryDark = Color(0xFF9EB3D1)
+val ErrorRedDark = Color(0xFFFF6B6B)
