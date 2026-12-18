@@ -42,4 +42,10 @@
     <string name="dialog_discard_message">You have unsaved changes. Do you want to discard them?</string>
     <string name="action_discard">Discard</string>
     <string name="action_keep_editing">Keep editing</string>
+
+    <string name="loading_expenses">Loading expenses…</string>
+    <string name="error_load_title">Something went wrong</string>
+    <string name="error_load_message">Could not load your expenses. Check your connection and try again.</string>
+    <string name="action_retry">Retry</string>
+    <string name="msg_action_failed">Request failed. Please check your connection.</string>
 </resources>

@@ -1,6 +1,10 @@
 package com.example.hooligan
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -21,8 +26,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
@@ -45,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
@@ -55,34 +64,15 @@ const val USD_TO_KHR_RATE = 4000
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpenseDashboard(
-    expenses: List<Expense>,
+    uiState: ExpenseUiState,
     categories: List<String>,
     onExpenseClick: (Expense) -> Unit,
     onAddExpense: () -> Unit,
     onDeleteExpense: (Expense) -> Unit,
+    onRetry: () -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
     var selectedCategory by rememberSaveable { mutableStateOf("All") }
-
-    val filteredExpenses = if (selectedCategory == "All") {
-        expenses
-    } else {
-        expenses.filter { it.category == selectedCategory }
-    }
-
-    val totalKhr = filteredExpenses.sumOf { expense ->
-        if (expense.currency == "USD") {
-            expense.amount * USD_TO_KHR_RATE
-        } else {
-            expense.amount
-        }
-    }
-
-    val animatedTotalKhr by animateFloatAsState(
-        targetValue = totalKhr.toFloat(),
-        animationSpec = tween(durationMillis = 500),
-        label = "TotalCounterAnimation"
-    )
 
     Scaffold(
         topBar = {
@@ -95,81 +85,125 @@ fun ExpenseDashboard(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = onAddExpense,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(id = R.string.action_add)
-                )
+            if (uiState is ExpenseUiState.Success) {
+                FloatingActionButton(
+                    onClick = onAddExpense,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = stringResource(id = R.string.action_add)
+                    )
+                }
             }
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = dimensionResource(id = R.dimen.spacing_medium)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.spacing_medium))
-        ) {
-            item {
-                Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.spacing_extra_small)))
-                MonthlyTotalCard(totalKhr = animatedTotalKhr)
-            }
-
-            item {
-                DashboardCategoryFilter(
-                    categories = categories,
-                    selectedCategory = selectedCategory,
-                    onSelectCategory = { selectedCategory = it }
+        when (uiState) {
+            is ExpenseUiState.Loading -> {
+                DashboardLoadingView(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
                 )
             }
 
-            item {
-                CategorySpending(expenses = filteredExpenses)
-            }
-
-            item {
-                Text(
-                    text = stringResource(id = R.string.recent_expenses_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
+            is ExpenseUiState.Error -> {
+                DashboardErrorView(
+                    onRetry = onRetry,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
                 )
             }
 
-            if (filteredExpenses.isEmpty()) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(dimensionResource(id = R.dimen.spacing_extra_large)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = stringResource(id = R.string.empty_expenses_message),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.outline
-                        )
+            is ExpenseUiState.Success -> {
+                val expenses = uiState.expenses
+                val filteredExpenses = if (selectedCategory == "All") {
+                    expenses
+                } else {
+                    expenses.filter { it.category == selectedCategory }
+                }
+
+                val totalKhr = filteredExpenses.sumOf { expense ->
+                    if (expense.currency == "USD") {
+                        expense.amount * USD_TO_KHR_RATE
+                    } else {
+                        expense.amount
                     }
                 }
-            } else {
-                items(
-                    items = filteredExpenses,
-                    key = { it.id }
-                ) { expense ->
-                    ExpenseRow(
-                        expense = expense,
-                        onClick = { onExpenseClick(expense) },
-                        onDelete = { onDeleteExpense(expense) }
-                    )
-                }
-            }
 
-            item {
-                Spacer(modifier = Modifier.height(80.dp))
+                val animatedTotalKhr by animateFloatAsState(
+                    targetValue = totalKhr.toFloat(),
+                    animationSpec = tween(durationMillis = 500),
+                    label = "TotalCounterAnimation"
+                )
+
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .padding(horizontal = dimensionResource(id = R.dimen.spacing_medium)),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.spacing_medium))
+                ) {
+                    item {
+                        Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.spacing_extra_small)))
+                        MonthlyTotalCard(totalKhr = animatedTotalKhr)
+                    }
+
+                    item {
+                        DashboardCategoryFilter(
+                            categories = categories,
+                            selectedCategory = selectedCategory,
+                            onSelectCategory = { selectedCategory = it }
+                        )
+                    }
+
+                    item {
+                        CategorySpending(expenses = filteredExpenses)
+                    }
+
+                    item {
+                        Text(
+                            text = stringResource(id = R.string.recent_expenses_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    if (filteredExpenses.isEmpty()) {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(dimensionResource(id = R.dimen.spacing_extra_large)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = stringResource(id = R.string.empty_expenses_message),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.outline
+                                )
+                            }
+                        }
+                    } else {
+                        items(
+                            items = filteredExpenses,
+                            key = { it.id }
+                        ) { expense ->
+                            ExpenseRow(
+                                expense = expense,
+                                onClick = { onExpenseClick(expense) },
+                                onDelete = { onDeleteExpense(expense) }
+                            )
+                        }
+                    }
+
+                    item {
+                        Spacer(modifier = Modifier.height(80.dp))
+                    }
+                }
             }
         }
     }
@@ -368,6 +402,107 @@ fun ExpenseRow(
                     imageVector = Icons.Default.Delete,
                     contentDescription = stringResource(id = R.string.action_delete),
                     tint = MaterialTheme.colorScheme.error
+                )
+            }
+        }
+    }
+}
+
+// D10 Loading View: Spinner + animated skeleton placeholder rows
+@Composable
+fun DashboardLoadingView(modifier: Modifier = Modifier) {
+    val infiniteTransition = rememberInfiniteTransition(label = "SkeletonPulse")
+    val pulseAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 0.85f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 800),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "PulseAlpha"
+    )
+    val placeholderColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = pulseAlpha)
+
+    Column(
+        modifier = modifier.padding(dimensionResource(id = R.dimen.spacing_medium)),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.spacing_medium))
+    ) {
+        Spacer(modifier = Modifier.height(16.dp))
+
+        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+
+        Text(
+            text = stringResource(id = R.string.loading_expenses),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(96.dp)
+                .background(color = placeholderColor, shape = RoundedCornerShape(20.dp))
+        )
+
+        repeat(4) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(68.dp)
+                    .background(color = placeholderColor, shape = RoundedCornerShape(16.dp))
+            )
+        }
+    }
+}
+
+// D11 Error View: Full-screen error state with Retry button
+@Composable
+fun DashboardErrorView(
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier.padding(dimensionResource(id = R.dimen.spacing_extra_large)),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.CloudOff,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(64.dp)
+            )
+
+            Text(
+                text = stringResource(id = R.string.error_load_title),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center
+            )
+
+            Text(
+                text = stringResource(id = R.string.error_load_message),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Button(
+                onClick = onRetry,
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text(
+                    text = stringResource(id = R.string.action_retry),
+                    fontWeight = FontWeight.SemiBold
                 )
             }
         }

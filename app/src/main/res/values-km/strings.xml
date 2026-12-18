@@ -44,4 +44,10 @@
     <string name="dialog_discard_message">អ្នកមានការផ្លាស់ប្តូរដែលមិនទាន់រក្សាទុក។ តើអ្នកចង់បោះបង់វាទេ?</string>
     <string name="action_discard">Discard</string>
     <string name="action_keep_editing">Keep editing</string>
+
+    <string name="loading_expenses">កំពុងផ្ទុកការចំណាយ…</string>
+    <string name="error_load_title">មានបញ្ហាកើតឡើង</string>
+    <string name="error_load_message">មិនអាចផ្ទុកការចំណាយបានទេ។ សូមពិនិត្យការតភ្ជាប់អ៊ីនធឺណិត ហើយព្យាយាមម្តងទៀត។</string>
+    <string name="action_retry">ព្យាយាមម្តងទៀត</string>
+    <string name="msg_action_failed">សំណើបានបរាជ័យ។ សូមពិនិត្យការតភ្ជាប់របស់អ្នក។</string>
 </resources>
